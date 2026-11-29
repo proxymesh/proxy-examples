@@ -28,9 +28,8 @@ const crawler = new HttpCrawler({
     proxyConfiguration,
     maxRequestsPerCrawl: 1,
     async requestHandler({ response, body }) {
-        const text = typeof body === 'string' ? body : body.toString();
         console.log(`Status: ${response.statusCode}`);
-        console.log(`Body: ${text}`);
+        console.log(`Body: ${body.toString()}`);
     },
     failedRequestHandler({ request }, error) {
         console.error(`Error: ${error.message}`);
