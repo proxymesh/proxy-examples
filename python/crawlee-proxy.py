@@ -13,16 +13,11 @@ Documentation: https://crawlee.dev/python/docs/guides/proxy-management
 import asyncio
 import os
 import sys
-import tempfile
 
-os.environ.setdefault('CRAWLEE_LOG_LEVEL', 'ERROR')
-os.environ.setdefault(
-    'CRAWLEE_STORAGE_DIR',
-    os.path.join(tempfile.gettempdir(), 'crawlee-proxy-example'),
-)
-
+from crawlee.configuration import Configuration
 from crawlee.crawlers import HttpCrawler, HttpCrawlingContext
 from crawlee.proxy_configuration import ProxyConfiguration
+from crawlee.storage_clients import MemoryStorageClient
 
 proxy_url = os.environ.get('PROXY_URL') or os.environ.get('HTTPS_PROXY')
 if not proxy_url:
@@ -34,21 +29,23 @@ test_url = os.environ.get('TEST_URL', 'https://api.ipify.org?format=json')
 
 async def main() -> None:
     proxy_configuration = ProxyConfiguration(proxy_urls=[proxy_url])
-    crawler = HttpCrawler(proxy_configuration=proxy_configuration, max_request_retries=0)
-    captured: dict[str, object] = {}
+    crawler = HttpCrawler(
+        proxy_configuration=proxy_configuration,
+        max_request_retries=0,
+        configuration=Configuration(log_level='ERROR'),
+        storage_client=MemoryStorageClient(),
+    )
 
     @crawler.router.default_handler
     async def handler(context: HttpCrawlingContext) -> None:
         body = (await context.http_response.read()).decode('utf-8', errors='replace')
         status = context.http_response.status_code
-        captured['status'] = status
-        captured['body'] = body
         print(f'Status: {status}')
         print(f'Body: {body}')
 
-    await crawler.run([test_url])
+    stats = await crawler.run([test_url])
 
-    if 'status' not in captured:
+    if stats.requests_failed > 0 or stats.requests_finished < 1:
         print('Error: request failed', file=sys.stderr)
         sys.exit(1)
 

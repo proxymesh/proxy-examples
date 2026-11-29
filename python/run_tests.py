@@ -37,24 +37,11 @@ EXAMPLES = [
 ]
 
 
-def _scrapy_import_ok() -> bool:
-    """Check Scrapy in a subprocess so a broken cryptography/cffi stack cannot abort this runner."""
+def _import_ok(statement: str) -> bool:
+    """Check an import in a subprocess so a broken dependency stack cannot abort this runner."""
     try:
         r = subprocess.run(
-            [sys.executable, '-c', 'import scrapy'],
-            capture_output=True,
-            timeout=30,
-        )
-        return r.returncode == 0
-    except (subprocess.TimeoutExpired, OSError):
-        return False
-
-
-def _optional_import_ok(snippet: str) -> bool:
-    """Run a one-liner import check in a subprocess."""
-    try:
-        r = subprocess.run(
-            [sys.executable, '-c', snippet],
+            [sys.executable, '-c', statement],
             capture_output=True,
             timeout=30,
         )
@@ -72,12 +59,10 @@ def _available_examples() -> List[str]:
     except ImportError:
         has_pycurl = False
 
-    has_scrapy = _scrapy_import_ok()
-    has_scrapling = _optional_import_ok('from scrapling.fetchers import Fetcher')
-    has_crawlee = _optional_import_ok('from crawlee.crawlers import HttpCrawler')
-    has_langchain = _optional_import_ok(
-        'from langchain_community.document_loaders import WebBaseLoader'
-    )
+    has_scrapy = _import_ok('import scrapy')
+    has_scrapling = _import_ok('from scrapling.fetchers import Fetcher')
+    has_crawlee = _import_ok('from crawlee.crawlers import HttpCrawler')
+    has_langchain = _import_ok('from langchain_community.document_loaders import WebBaseLoader')
 
     out: List[str] = []
     for e in EXAMPLES:

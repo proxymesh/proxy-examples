@@ -28,6 +28,6 @@ except Exception as exc:
     print(f'Error: {exc}', file=sys.stderr)
     sys.exit(1)
 
-body = page.body.decode('utf-8', errors='replace') if isinstance(page.body, bytes) else str(page.body)
+body = page.body.decode('utf-8', errors='replace')
 print(f'Status: {page.status}')
 print(f'Body: {body}')
