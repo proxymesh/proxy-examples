@@ -9,8 +9,6 @@ import (
 	"net/url"
 	"os"
 	"os/exec"
-	"path/filepath"
-	"runtime"
 	"strings"
 	"time"
 )
@@ -47,6 +45,8 @@ func main() {
 		os.Exit(1)
 	}
 
+	proxyParsed, _ := url.Parse(proxyURL)
+
 	selected := selectExamples(filters)
 	if len(selected) == 0 {
 		fmt.Fprintln(os.Stderr, "No matching examples.")
@@ -58,11 +58,16 @@ func main() {
 		testURL = "https://api.ipify.org?format=json"
 	}
 
+	proxyDisplay := proxyURL
+	if proxyParsed != nil {
+		proxyDisplay = proxyParsed.Redacted()
+	}
+
 	bar := strings.Repeat("=", 60)
 	fmt.Println(bar)
 	fmt.Println("Go Proxy Examples - Test Runner")
 	fmt.Println(bar)
-	fmt.Printf("Proxy URL:       %s\n", maskSecrets(proxyURL))
+	fmt.Printf("Proxy URL:       %s\n", proxyDisplay)
 	fmt.Printf("Test URL:        %s\n", testURL)
 	fmt.Printf("Examples:        %d\n", len(selected))
 	fmt.Println(bar)
@@ -79,7 +84,7 @@ func main() {
 		}
 		fmt.Println("FAIL")
 		if errMsg != "" {
-			fmt.Fprintf(os.Stderr, "  Error: %s\n", maskSecrets(errMsg))
+			fmt.Fprintf(os.Stderr, "  Error: %s\n", maskError(errMsg, proxyParsed))
 		}
 		failed++
 	}
@@ -144,27 +149,11 @@ func selectExamples(filters []string) []string {
 	return selected
 }
 
-func moduleDir() string {
-	_, file, _, ok := runtime.Caller(0)
-	if !ok {
-		return "."
-	}
-	return filepath.Dir(file)
-}
-
 func runExample(name string) (bool, string) {
-	dir := moduleDir()
-	info, err := os.Stat(filepath.Join(dir, name))
-	if err != nil || !info.IsDir() {
-		return false, "example not found"
-	}
-
 	ctx, cancel := context.WithTimeout(context.Background(), exampleTimeout)
 	defer cancel()
 
 	cmd := exec.CommandContext(ctx, "go", "run", "./"+name)
-	cmd.Dir = dir
-	cmd.Env = os.Environ()
 	out, err := cmd.CombinedOutput()
 	if err == nil {
 		return true, ""
@@ -182,37 +171,13 @@ func runExample(name string) (bool, string) {
 	return false, msg
 }
 
-// maskSecrets hides proxy passwords in a URL or any other printed text.
-func maskSecrets(s string) string {
-	for _, key := range []string{"PROXY_URL", "HTTPS_PROXY"} {
-		literal := literalPassword(os.Getenv(key))
-		if literal == "" {
-			continue
-		}
-		s = strings.ReplaceAll(s, literal, "****")
-		if decoded, err := url.PathUnescape(literal); err == nil && decoded != "" && decoded != literal {
-			s = strings.ReplaceAll(s, decoded, "****")
-		}
+func maskError(msg string, u *url.URL) string {
+	if u == nil || u.User == nil {
+		return msg
 	}
-	return s
-}
-
-func literalPassword(raw string) string {
-	if raw == "" {
-		return ""
+	pass, ok := u.User.Password()
+	if !ok || pass == "" {
+		return msg
 	}
-	rest := raw
-	if i := strings.Index(raw, "://"); i >= 0 {
-		rest = raw[i+3:]
-	}
-	at := strings.Index(rest, "@")
-	if at <= 0 {
-		return ""
-	}
-	userinfo := rest[:at]
-	colon := strings.Index(userinfo, ":")
-	if colon < 0 || colon+1 >= len(userinfo) {
-		return ""
-	}
-	return userinfo[colon+1:]
+	return strings.ReplaceAll(msg, pass, "****")
 }
