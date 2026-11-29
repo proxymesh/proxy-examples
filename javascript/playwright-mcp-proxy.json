@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "playwright": {
+      "command": "npx",
+      "args": [
+        "@playwright/mcp@latest",
+        "--proxy-server",
+        "http://user:pass@proxy.example.com:8080"
+      ]
+    }
+  }
+}

@@ -1,0 +1,6 @@
+# Optional third-party libraries for Python proxy examples (see run_tests.py).
+# Install: pip install -r python/requirements-optional.txt
+# Lower bounds are patched releases (Python Safety scan).
+scrapling[fetchers]>=0.5.1
+crawlee>=1.11.4
+langchain-community>=0.4.2

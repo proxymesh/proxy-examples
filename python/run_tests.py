@@ -30,6 +30,10 @@ EXAMPLES = [
     'cloudscraper-proxy',
     'autoscraper-proxy',
     'scrapy-proxy',
+    'scrapling-proxy',
+    'crawlee-proxy',
+    'curl-cffi-proxy',
+    'langchain-webbase-proxy',
 ]
 
 
@@ -38,6 +42,19 @@ def _scrapy_import_ok() -> bool:
     try:
         r = subprocess.run(
             [sys.executable, '-c', 'import scrapy'],
+            capture_output=True,
+            timeout=30,
+        )
+        return r.returncode == 0
+    except (subprocess.TimeoutExpired, OSError):
+        return False
+
+
+def _optional_import_ok(snippet: str) -> bool:
+    """Run a one-liner import check in a subprocess."""
+    try:
+        r = subprocess.run(
+            [sys.executable, '-c', snippet],
             capture_output=True,
             timeout=30,
         )
@@ -56,12 +73,23 @@ def _available_examples() -> List[str]:
         has_pycurl = False
 
     has_scrapy = _scrapy_import_ok()
+    has_scrapling = _optional_import_ok('from scrapling.fetchers import Fetcher')
+    has_crawlee = _optional_import_ok('from crawlee.crawlers import HttpCrawler')
+    has_langchain = _optional_import_ok(
+        'from langchain_community.document_loaders import WebBaseLoader'
+    )
 
     out: List[str] = []
     for e in EXAMPLES:
         if 'pycurl' in e and not has_pycurl:
             continue
         if e == 'scrapy-proxy' and not has_scrapy:
+            continue
+        if e == 'scrapling-proxy' and not has_scrapling:
+            continue
+        if e == 'crawlee-proxy' and not has_crawlee:
+            continue
+        if e == 'langchain-webbase-proxy' and not has_langchain:
             continue
         out.append(e)
     return out
@@ -78,6 +106,9 @@ def run_example(name: str) -> bool:
 
     if name == 'scrapy-proxy':
         cmd = [sys.executable, '-m', 'scrapy', 'runspider', str(script_path)]
+        timeout = 90
+    elif name == 'crawlee-proxy':
+        cmd = [sys.executable, str(script_path)]
         timeout = 90
     else:
         cmd = [sys.executable, str(script_path)]
