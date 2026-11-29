@@ -6,6 +6,7 @@ Example code for using proxy servers in different programming languages. Current
 * JavaScript / Node.js
 * Ruby
 * PHP
+* Go
 
 ## Python Proxy Examples
 
@@ -232,6 +233,44 @@ bundle exec ruby run_tests.rb faraday typhoeus
 
 Libraries above are actively maintained on RubyGems (releases within the last year as of early 2026). Like most high-level Ruby HTTP clients, they do not expose custom headers on the HTTPS `CONNECT` tunnel to the proxy or proxy response headers; for ProxyMesh-style custom proxy headers, lower-level clients or a dedicated helper library may be required.
 
+## Go Proxy Examples
+
+**Installation:**
+
+```bash
+cd go
+go mod download
+```
+
+The module uses the current stable Go toolchain (Go 1.27.4).
+
+**Running Examples:**
+
+```bash
+# Required: Set your proxy URL
+export PROXY_URL='http://user:pass@proxy.example.com:8080'
+
+# Optional: Target URL (default: https://api.ipify.org?format=json)
+export TEST_URL='https://httpbin.org/ip'
+
+# Single example (from go/)
+go run ./colly-proxy
+
+# All examples as tests
+go run run_tests.go
+
+# Specific examples (substring match)
+go run run_tests.go colly
+```
+
+**Examples:**
+
+| Library | Example | Description |
+|---------|---------|-------------|
+| [Colly](https://go-colly.org/) | [colly-proxy](go/colly-proxy/main.go) | `Collector` with `SetProxy` |
+
+Colly routes the request through the proxy URL (`http` and `socks5`). `SetProxy` does not send custom headers on the HTTPS `CONNECT` tunnel.
+
 ## Related Documentation
 
 More examples and language-specific proxy-header tooling:
@@ -261,7 +300,7 @@ More examples and language-specific proxy-header tooling:
 
 ## Contributing
 
-Contributions are welcome for all supported languages in this repository (Python, JavaScript, Ruby, and PHP), as well as new language examples.
+Contributions are welcome for all supported languages in this repository (Python, JavaScript, Ruby, PHP, and Go), as well as new language examples.
 
 When opening a Pull Request:
 
