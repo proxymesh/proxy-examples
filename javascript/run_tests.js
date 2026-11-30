@@ -29,6 +29,7 @@ const EXAMPLES = [
     'superagent-proxy.js',
     'needle-proxy.js',
     'cheerio-proxy.js',
+    'crawlee-proxy.js',
     'ky-proxy.js',
     'wretch-proxy.js',
     'make-fetch-happen-proxy.js',
