@@ -4,7 +4,7 @@
 requests>=2.34.2
 urllib3>=2.8.0
 aiohttp>=3.14.5,<4
-httpx>=0.28.1
+httpx>=0.29.0
 pycurl>=7.49.0; platform_system != "Windows"
 cloudscraper>=1.2.71
 autoscraper>=1.1.14
