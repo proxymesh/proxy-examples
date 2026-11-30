@@ -44,6 +44,21 @@ jobs:
           cache: npm
           cache-dependency-path: javascript/package-lock.json
 
+      - name: Validate Playwright MCP proxy config
+        run: |
+          node -e "
+          const fs = require('fs');
+          const cfg = JSON.parse(fs.readFileSync('javascript/playwright-mcp-proxy.json', 'utf8'));
+          const args = cfg.mcpServers?.playwright?.args;
+          if (!Array.isArray(args) || !args.includes('--proxy-server')) {
+            throw new Error('playwright MCP config must include --proxy-server');
+          }
+          const idx = args.indexOf('--proxy-server');
+          if (!args[idx + 1] || !args[idx + 1].includes('proxy.example.com')) {
+            throw new Error('playwright MCP config missing proxy-server URL');
+          }
+          "
+
       - name: Install dependencies
         working-directory: javascript
         run: npm ci

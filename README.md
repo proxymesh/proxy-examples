@@ -6,6 +6,7 @@ Example code for using proxy servers in different programming languages. Current
 * JavaScript / Node.js
 * Ruby
 * PHP
+* Go
 
 ## Python Proxy Examples
 
@@ -13,9 +14,10 @@ Example code for using proxy servers in different programming languages. Current
 
 ```bash
 pip install -r python/requirements.txt
+pip install -r python/requirements-optional.txt
 ```
 
-`pycurl` needs libcurl and `curl-config` (for example Debian/Ubuntu: `libcurl4-openssl-dev`). The test runner skips `pycurl-*` examples when `pycurl` is not installed, and skips `scrapy-proxy` when `import scrapy` fails (for example a broken `cryptography` / `cffi` install).
+`pycurl` needs libcurl and `curl-config` (for example Debian/Ubuntu: `libcurl4-openssl-dev`). The test runner skips `pycurl-*` examples when `pycurl` is not installed, skips `scrapy-proxy` when `import scrapy` fails (for example a broken `cryptography` / `cffi` install), and skips optional examples (`scrapling-proxy`, `crawlee-proxy`, `langchain-webbase-proxy`) when those packages are not installed.
 
 **Running Examples:**
 
@@ -53,6 +55,10 @@ python python/run_tests.py requests httpx
 | [cloudscraper](https://github.com/VeNoMouS/cloudscraper) | [cloudscraper-proxy.py](python/cloudscraper-proxy.py) | Requests-based scraper with `proxies` |
 | [autoscraper](https://github.com/alirezamika/autoscraper) | [autoscraper-proxy.py](python/autoscraper-proxy.py) | Offline `html=` demo (matches upstream tests); README shows `request_args` + `proxies` for live URLs |
 | [Scrapy](https://scrapy.org/) | [scrapy-proxy.py](python/scrapy-proxy.py) | `scrapy runspider` with `meta['proxy']` |
+| [Scrapling](https://scrapling.readthedocs.io/) | [scrapling-proxy.py](python/scrapling-proxy.py) | HTTP `Fetcher.get` with `proxy=` (optional install) |
+| [Crawlee](https://crawlee.dev/python/) | [crawlee-proxy.py](python/crawlee-proxy.py) | `HttpCrawler` + `ProxyConfiguration` (optional install) |
+| [curl_cffi](https://curl-cffi.readthedocs.io/) | [curl-cffi-proxy.py](python/curl-cffi-proxy.py) | requests-like `GET` with `proxies=` |
+| [langchain-community](https://github.com/langchain-ai/langchain-community) | [langchain-webbase-proxy.py](python/langchain-webbase-proxy.py) | `WebBaseLoader` with `proxies=` (optional install) |
 
 ### Other Python scripts
 
@@ -102,6 +108,7 @@ node javascript/run_tests.js axios got
 | [wretch](https://github.com/elbywan/wretch) | [wretch-proxy.js](javascript/wretch-proxy.js) | Fetch wrapper (polyfill) |
 | [make-fetch-happen](https://github.com/npm/make-fetch-happen) | [make-fetch-happen-proxy.js](javascript/make-fetch-happen-proxy.js) | npm-style fetch |
 | [typed-rest-client](https://github.com/microsoft/typed-rest-client) | [typed-rest-client-proxy.js](javascript/typed-rest-client-proxy.js) | REST client (built-in proxy option) |
+| [@playwright/mcp](https://github.com/microsoft/playwright-mcp) | [playwright-mcp-proxy.json](javascript/playwright-mcp-proxy.json) | MCP server config with `--proxy-server` |
 
 > **Note:** None of these libraries currently support sending custom headers to the proxy during HTTPS CONNECT tunneling or reading proxy response headers. See [javascript-proxy-headers](https://github.com/proxymesh/javascript-proxy-headers) for extension modules that add this capability.
 
@@ -232,6 +239,44 @@ bundle exec ruby run_tests.rb faraday typhoeus
 
 Libraries above are actively maintained on RubyGems (releases within the last year as of early 2026). Like most high-level Ruby HTTP clients, they do not expose custom headers on the HTTPS `CONNECT` tunnel to the proxy or proxy response headers; for ProxyMesh-style custom proxy headers, lower-level clients or a dedicated helper library may be required.
 
+## Go Proxy Examples
+
+**Installation:**
+
+```bash
+cd go
+go mod download
+```
+
+The module uses the current stable Go toolchain (Go 1.27.4).
+
+**Running Examples:**
+
+```bash
+# Required: Set your proxy URL
+export PROXY_URL='http://user:pass@proxy.example.com:8080'
+
+# Optional: Target URL (default: https://api.ipify.org?format=json)
+export TEST_URL='https://httpbin.org/ip'
+
+# Single example (from go/)
+go run ./colly-proxy
+
+# All examples as tests
+go run run_tests.go
+
+# Specific examples (substring match)
+go run run_tests.go colly
+```
+
+**Examples:**
+
+| Library | Example | Description |
+|---------|---------|-------------|
+| [Colly](https://go-colly.org/) | [colly-proxy](go/colly-proxy/main.go) | `Collector` with `SetProxy` |
+
+Colly routes the request through the proxy URL (`http` and `socks5`). `SetProxy` does not send custom headers on the HTTPS `CONNECT` tunnel.
+
 ## Related Documentation
 
 More examples and language-specific proxy-header tooling:
@@ -261,7 +306,7 @@ More examples and language-specific proxy-header tooling:
 
 ## Contributing
 
-Contributions are welcome for all supported languages in this repository (Python, JavaScript, Ruby, and PHP), as well as new language examples.
+Contributions are welcome for all supported languages in this repository (Python, JavaScript, Ruby, PHP, and Go), as well as new language examples.
 
 When opening a Pull Request:
 
