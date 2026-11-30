@@ -57,6 +57,7 @@ python python/run_tests.py requests httpx
 | [Scrapy](https://scrapy.org/) | [scrapy-proxy.py](python/scrapy-proxy.py) | `scrapy runspider` with `meta['proxy']` |
 | [Scrapling](https://scrapling.readthedocs.io/) | [scrapling-proxy.py](python/scrapling-proxy.py) | HTTP `Fetcher.get` with `proxy=` (optional install) |
 | [Crawlee](https://crawlee.dev/python/) | [crawlee-proxy.py](python/crawlee-proxy.py) | `HttpCrawler` + `ProxyConfiguration` (optional install) |
+| [Crawl4AI](https://docs.crawl4ai.com/) | [crawl4ai-proxy.py](python/crawl4ai-proxy.py) | `AsyncWebCrawler` with `BrowserConfig` proxy_config (optional install) |
 | [curl_cffi](https://curl-cffi.readthedocs.io/) | [curl-cffi-proxy.py](python/curl-cffi-proxy.py) | requests-like `GET` with `proxies=` |
 | [langchain-community](https://github.com/langchain-ai/langchain-community) | [langchain-webbase-proxy.py](python/langchain-webbase-proxy.py) | `WebBaseLoader` with `proxies=` (optional install) |
 
