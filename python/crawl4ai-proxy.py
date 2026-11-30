@@ -52,9 +52,8 @@ async def main() -> None:
         print(f'Error: {message}', file=sys.stderr)
         sys.exit(1)
 
-    text = result.markdown if result.markdown is not None else (result.cleaned_html or '')
     print(f'Status: {result.status_code}')
-    print(f'Body: {text}')
+    print(f'Body: {result.markdown}')
 
 
 if __name__ == '__main__':
