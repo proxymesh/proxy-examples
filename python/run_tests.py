@@ -30,14 +30,18 @@ EXAMPLES = [
     'cloudscraper-proxy',
     'autoscraper-proxy',
     'scrapy-proxy',
+    'scrapling-proxy',
+    'crawlee-proxy',
+    'curl-cffi-proxy',
+    'langchain-webbase-proxy',
 ]
 
 
-def _scrapy_import_ok() -> bool:
-    """Check Scrapy in a subprocess so a broken cryptography/cffi stack cannot abort this runner."""
+def _import_ok(statement: str) -> bool:
+    """Check an import in a subprocess so a broken dependency stack cannot abort this runner."""
     try:
         r = subprocess.run(
-            [sys.executable, '-c', 'import scrapy'],
+            [sys.executable, '-c', statement],
             capture_output=True,
             timeout=30,
         )
@@ -55,13 +59,22 @@ def _available_examples() -> List[str]:
     except ImportError:
         has_pycurl = False
 
-    has_scrapy = _scrapy_import_ok()
+    has_scrapy = _import_ok('import scrapy')
+    has_scrapling = _import_ok('from scrapling.fetchers import Fetcher')
+    has_crawlee = _import_ok('from crawlee.crawlers import HttpCrawler')
+    has_langchain = _import_ok('from langchain_community.document_loaders import WebBaseLoader')
 
     out: List[str] = []
     for e in EXAMPLES:
         if 'pycurl' in e and not has_pycurl:
             continue
         if e == 'scrapy-proxy' and not has_scrapy:
+            continue
+        if e == 'scrapling-proxy' and not has_scrapling:
+            continue
+        if e == 'crawlee-proxy' and not has_crawlee:
+            continue
+        if e == 'langchain-webbase-proxy' and not has_langchain:
             continue
         out.append(e)
     return out
@@ -78,6 +91,9 @@ def run_example(name: str) -> bool:
 
     if name == 'scrapy-proxy':
         cmd = [sys.executable, '-m', 'scrapy', 'runspider', str(script_path)]
+        timeout = 90
+    elif name == 'crawlee-proxy':
+        cmd = [sys.executable, str(script_path)]
         timeout = 90
     else:
         cmd = [sys.executable, str(script_path)]
