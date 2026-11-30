@@ -3,4 +3,5 @@
 # Lower bounds are patched releases (Python Safety scan).
 scrapling[fetchers]>=0.5.1
 crawlee>=1.11.4
+crawl4ai>=0.9
 langchain-community>=0.4.2

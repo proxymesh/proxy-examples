@@ -32,6 +32,7 @@ EXAMPLES = [
     'scrapy-proxy',
     'scrapling-proxy',
     'crawlee-proxy',
+    'crawl4ai-proxy',
     'curl-cffi-proxy',
     'langchain-webbase-proxy',
 ]
@@ -62,6 +63,7 @@ def _available_examples() -> List[str]:
     has_scrapy = _import_ok('import scrapy')
     has_scrapling = _import_ok('from scrapling.fetchers import Fetcher')
     has_crawlee = _import_ok('from crawlee.crawlers import HttpCrawler')
+    has_crawl4ai = _import_ok('from crawl4ai import AsyncWebCrawler')
     has_langchain = _import_ok('from langchain_community.document_loaders import WebBaseLoader')
 
     out: List[str] = []
@@ -73,6 +75,8 @@ def _available_examples() -> List[str]:
         if e == 'scrapling-proxy' and not has_scrapling:
             continue
         if e == 'crawlee-proxy' and not has_crawlee:
+            continue
+        if e == 'crawl4ai-proxy' and not has_crawl4ai:
             continue
         if e == 'langchain-webbase-proxy' and not has_langchain:
             continue
@@ -92,7 +96,7 @@ def run_example(name: str) -> bool:
     if name == 'scrapy-proxy':
         cmd = [sys.executable, '-m', 'scrapy', 'runspider', str(script_path)]
         timeout = 90
-    elif name == 'crawlee-proxy':
+    elif name in ('crawlee-proxy', 'crawl4ai-proxy'):
         cmd = [sys.executable, str(script_path)]
         timeout = 90
     else:

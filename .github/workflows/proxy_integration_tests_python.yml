@@ -52,6 +52,9 @@ jobs:
           pip install -r python/requirements.txt
           pip install -r python/requirements-optional.txt
 
+      - name: Install Chromium for Crawl4AI
+        run: python -m playwright install --with-deps chromium
+
       - name: Require PROXY_URL Actions secret
         env:
           PROXY_URL: ${{ secrets.PROXY_URL }}
