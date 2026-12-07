@@ -2,6 +2,6 @@
 # Install: pip install -r python/requirements-optional.txt
 # Lower bounds are patched releases (Python Safety scan).
 scrapling[fetchers]>=0.5.1
-crawlee>=1.11.4
+crawlee>=1.11.5
 crawl4ai>=0.9.6
 langchain-community>=0.4.2
