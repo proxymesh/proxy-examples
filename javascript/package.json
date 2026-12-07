@@ -13,7 +13,7 @@
   "dependencies": {
     "axios": "^1.21.1",
     "cheerio": "^1.0.0",
-    "crawlee": "^3.18.2",
+    "crawlee": "^4.0.0",
     "got": "^16.2.0",
     "https-proxy-agent": "^9.1.0",
     "ky": "^2.2.0",
@@ -21,7 +21,7 @@
     "needle": "^3.5.0",
     "node-fetch": "^3.3.0",
     "playwright": "^1.65.1",
-    "puppeteer": "^25.19.0",
+    "puppeteer": "^26.0.0",
     "socks-proxy-agent": "^10.1.0",
     "superagent": "^10.4.2",
     "typed-rest-client": "^3.1.3",
