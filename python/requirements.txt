@@ -12,4 +12,4 @@ autoscraper>=1.1.14
 beautifulsoup4>=4.12.3,<4.13
 lxml>=6.2.0
 scrapy>=2.20.0
-curl-cffi>=0.17.0
+curl-cffi>=0.17.1
