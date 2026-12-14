@@ -4,8 +4,8 @@ source 'https://rubygems.org'
 
 ruby '>= 3.1'
 
-gem 'excon', '~> 1.12'
-gem 'faraday', '~> 2.15'
+gem 'excon', '~> 1.13'
+gem 'faraday', '~> 2.16'
 gem 'http', '~> 6.0'
 gem 'httpclient', '~> 2.11'
 gem 'httparty', '~> 0.25'
